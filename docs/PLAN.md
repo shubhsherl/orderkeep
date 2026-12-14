@@ -24,6 +24,23 @@ Eldermarketings-specific belongs in code — only in that deployment's Config.
 | **Pricing: tiers + per-customer negotiation** | Customers belong to a price tier (A/B/C) with its own price list. A customer can request a negotiated rate; admin reviews and creates the order directly at the agreed price (no separate draft-order concept needed — admin just has full line-price control when building an order on a customer's behalf). |
 | **Order documents as attachments, not a billing system** | Real invoicing/billing is external today. Orders carry an `order_documents` table (invoice / e-way bill / transport receipt / other, admin-uploaded to R2) rather than attempting to reproduce billing logic. |
 | **Invite-only is a toggle, not hardcoded** | Mirrors linekeep's feature-switch pattern (Customers/WhatsApp on/off). Default `inviteOnly: true`; a self-hoster who wants open signup can flip it off. |
+| **Every phase ships with tests, not deferred to "hardening"** | Orderkeep is customer-facing and moves money/documents; linekeep (internal tool) shipped with zero tests and that's acceptable there, not here. Uses `@cloudflare/vitest-plugin` against real `workerd` + local D1 (migrations applied in a setup file), not mocks — the same gap analysis that flagged idempotency/settlement-claim/refund-tracking before any checkout code existed (see `migrations/0002_order_integrity.sql`) gets a `test/schema-integrity.test.ts` pinning those rules so a later migration can't silently drop one. CI (`.github/workflows/verify.yml`) runs `typecheck` + `typecheck:test` + `test` on every push/PR. |
+
+## Testing
+
+- `npm run typecheck` — production `src/` only, the fast static check for any
+  non-behavioral change (rename, signature, import).
+- `npm test` — `@cloudflare/vitest-plugin` running real `workerd` + local D1
+  (migrations auto-applied), not mocks. One test file per router/concern;
+  `test/schema-integrity.test.ts` specifically pins the constraints a later
+  migration must not regress (unique idempotency key, CHECK'd status/payment
+  enums, refund tracking defaults).
+- `npm run typecheck:test` — type-checks `test/` against the Workers runtime
+  ambient types (`cloudflare:test`, `cloudflare:workers`).
+- Every phase below ends when its own routes have integration tests
+  exercising the money/compliance-relevant paths it adds (checkout
+  idempotency, webhook settlement-claim, refund amounts, invite-code
+  single-use) — not a separate "write tests" phase at the end.
 
 ## Architecture
 

@@ -11,14 +11,24 @@
     "db:migrate:dev": "wrangler d1 migrations apply DB --env dev --remote",
     "db:migrate:production": "wrangler d1 migrations apply DB --env production --remote",
     "cf:whoami": "wrangler whoami",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "typecheck:test": "tsc -p test/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "hono": "^4.6.0"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^4.20241022.0",
     "typescript": "^5.6.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "workerd@1.20261208.1": true
   }
 }
