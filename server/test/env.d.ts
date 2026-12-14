@@ -9,6 +9,9 @@ declare namespace Cloudflare {
     DB: D1Database;
     DOCS: R2Bucket;
     ENVIRONMENT: string;
+    ACCESS_TEAM_DOMAIN?: string;
+    ACCESS_AUDIENCE?: string;
+    LOCAL_ADMIN_SECRET?: string;
     // Defined in `vitest.config.ts`, consumed by `apply-migrations.ts`.
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }

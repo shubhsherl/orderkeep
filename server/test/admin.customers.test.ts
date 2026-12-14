@@ -1,7 +1,22 @@
 import { applyD1Migrations, reset } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { adminRouter } from "../src/modules/admin/router";
 import { insertCustomer } from "./fixtures";
+
+// `requireAdminAccess` stands in Cloudflare Access aside in local development
+// only (see access.test.ts for that middleware's own coverage). The loopback
+// `exports.default.fetch` stub can't take a custom env (it calls back into
+// the Worker's own bound env), so authenticated requests call `adminRouter`
+// directly with ENVIRONMENT overridden to "development", the same way a
+// local `wrangler dev` admin caller would authenticate.
+const LOCAL_ADMIN_SECRET = "test-local-admin-secret-32-bytes-minimum";
+const adminEnv = { ...env, ENVIRONMENT: "development", LOCAL_ADMIN_SECRET };
+const adminRequest = (path: string) =>
+  adminRouter.fetch(
+    new Request(`https://localhost${path}`, { headers: { Authorization: `Bearer ${LOCAL_ADMIN_SECRET}` } }),
+    adminEnv,
+  );
 
 describe("GET /admin/api/customers", { concurrent: false }, () => {
   beforeEach(async () => {
@@ -10,6 +25,11 @@ describe("GET /admin/api/customers", { concurrent: false }, () => {
 
   afterEach(async () => {
     await reset();
+  });
+
+  it("rejects an unauthenticated request", async () => {
+    const response = await exports.default.fetch("https://example.com/admin/api/customers");
+    expect(response.status).toBe(401);
   });
 
   it("lists customers newest-first", async () => {
@@ -24,7 +44,7 @@ describe("GET /admin/api/customers", { concurrent: false }, () => {
       ).bind("c-newer", "Newer Distributor", 2000),
     ]);
 
-    const response = await exports.default.fetch("https://example.com/admin/api/customers");
+    const response = await adminRequest("/customers");
     expect(response.status).toBe(200);
 
     const body = await response.json<{ customers: Array<{ id: string }> }>();
@@ -34,7 +54,7 @@ describe("GET /admin/api/customers", { concurrent: false }, () => {
   it("includes invited customers alongside active ones", async () => {
     await insertCustomer(env.DB, { id: "c-invited", status: "invited" });
 
-    const response = await exports.default.fetch("https://example.com/admin/api/customers");
+    const response = await adminRequest("/customers");
     const body = await response.json<{ customers: Array<{ id: string; status: string }> }>();
 
     expect(body.customers).toEqual([

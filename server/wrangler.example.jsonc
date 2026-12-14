@@ -27,7 +27,9 @@
         { "binding": "DOCS", "bucket_name": "orderkeep-docs-dev" }
       ],
       "vars": {
-        "ENVIRONMENT": "development"
+        "ENVIRONMENT": "development",
+        "ACCESS_TEAM_DOMAIN": "https://YOUR-TEAM.cloudflareaccess.com",
+        "ACCESS_AUDIENCE": "replace-with-your-dev-access-application-audience"
       }
     },
     "production": {
@@ -39,7 +41,9 @@
         { "binding": "DOCS", "bucket_name": "orderkeep-docs-production" }
       ],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "ACCESS_TEAM_DOMAIN": "https://YOUR-TEAM.cloudflareaccess.com",
+        "ACCESS_AUDIENCE": "replace-with-your-production-access-application-audience"
       }
     }
   }

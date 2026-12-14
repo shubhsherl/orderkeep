@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Bindings } from "./types";
 import { apiRouter } from "./modules/api/router";
 import { adminRouter } from "./modules/admin/router";
+import { createLocalAdminLoginRoutes } from "./modules/admin/access";
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -16,5 +17,6 @@ app.get("/health", async (c) => {
 
 app.route("/api", apiRouter);
 app.route("/admin/api", adminRouter);
+app.route("/", createLocalAdminLoginRoutes());
 
 export default app;

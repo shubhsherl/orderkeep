@@ -1,2 +1,7 @@
 # Copy to .dev.vars for local `wrangler dev`. Never commit the populated file.
 ENVIRONMENT=development
+
+# Fill with an independent random secret of at least 32 bytes.
+# Stands in for Cloudflare Access on localhost only (see server/src/modules/admin/access.ts);
+# sign in at /admin/login, or send it as `Authorization: Bearer <value>`.
+LOCAL_ADMIN_SECRET=

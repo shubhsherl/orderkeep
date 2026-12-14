@@ -1,10 +1,10 @@
 import { Hono } from "hono";
-import type { Bindings } from "../../types";
 
-export const adminRouter = new Hono<{ Bindings: Bindings }>();
+import { requireAdminAccess, type AdminEnv } from "./access";
 
-// TODO(phase 1): mount Cloudflare Access JWT verification middleware here
-// before any /admin/api/* route, same pattern as linekeep's Access check.
+export const adminRouter = new Hono<AdminEnv>();
+
+adminRouter.use("*", requireAdminAccess);
 
 adminRouter.get("/customers", async (c) => {
   const { results } = await c.env.DB.prepare(
