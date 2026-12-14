@@ -72,6 +72,28 @@ export function whatsappOtpTemplate(env: Bindings, snapshot: SettingsSnapshot): 
   return raw ? parseOtpTemplate(raw) : null;
 }
 
+export interface RazorpayConfig {
+  keyId: string;
+  keySecret: string;
+  webhookSecret: string | null;
+  currency: string;
+}
+
+/** Null until an administrator (or deployment env vars) has supplied a key ID and secret. Checkout is
+ *  refused, not crashed, while this is null — see `modules/orders/routes.ts`. */
+export function razorpayConfig(env: Bindings, snapshot: SettingsSnapshot): RazorpayConfig | null {
+  const keyId = resolve(env, snapshot, "razorpay.keyId")?.trim();
+  const keySecret = resolve(env, snapshot, "razorpay.keySecret")?.trim();
+  if (!keyId || !keySecret) return null;
+  const webhookSecret = resolve(env, snapshot, "razorpay.webhookSecret")?.trim();
+  const currency = resolve(env, snapshot, "razorpay.currency")?.trim();
+  return {
+    keyId, keySecret,
+    webhookSecret: webhookSecret && webhookSecret.length > 0 ? webhookSecret : null,
+    currency: currency && /^[A-Z]{3}$/.test(currency) ? currency : "INR",
+  };
+}
+
 /** Dotted names of valid deployment values that are not yet in the database — surfaced so an admin can "import" them. */
 export function importableFields(env: Bindings, snapshot: SettingsSnapshot): { key: string; value: string; secret: boolean }[] {
   const found: { key: string; value: string; secret: boolean }[] = [];

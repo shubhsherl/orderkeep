@@ -1,8 +1,8 @@
 // Dashboard-managed configuration kept in `app_settings`, ported from
-// linekeep's `settings/fields.ts`. Deliberately small for Phase 1: only the
-// invite-only switch and the WhatsApp credentials needed to deliver sign-in
-// codes. Payment-provider fields join this list in a later phase.
-export const sections = ["features", "whatsapp"] as const;
+// linekeep's `settings/fields.ts`. The invite-only switch, the WhatsApp
+// credentials needed to deliver sign-in codes, and the Razorpay credentials
+// checkout needs to start a payment and verify its webhook.
+export const sections = ["features", "whatsapp", "payments"] as const;
 export type Section = (typeof sections)[number];
 
 /** A dashboard-managed value. `env` is the deployment variable it falls back to when nothing is stored yet. */
@@ -81,6 +81,26 @@ export const fields: readonly Field[] = [
     // "Copy code"/URL button that also needs it — nothing else to configure.
     key: "whatsapp.otpTemplate", section: "whatsapp", name: "Sign-in code WhatsApp template",
     env: "WHATSAPP_OTP_TEMPLATE", secret: false, normalize: otpTemplateText,
+  },
+  {
+    // Not marked secret: Razorpay's key ID is sent to the client as-is to open the checkout widget: it
+    // authenticates the storefront, not a request, and carries no spending power by itself.
+    key: "razorpay.keyId", section: "payments", name: "Razorpay key ID",
+    env: "RAZORPAY_KEY_ID", secret: false, normalize: secretText(4, 128),
+  },
+  {
+    key: "razorpay.keySecret", section: "payments", name: "Razorpay key secret",
+    env: "RAZORPAY_KEY_SECRET", secret: true, normalize: secretText(10, 256),
+  },
+  {
+    // Signs webhook deliveries; distinct from the key secret above, set separately in Razorpay's
+    // dashboard. Checkout works without this configured — settlement confirmation does not.
+    key: "razorpay.webhookSecret", section: "payments", name: "Razorpay webhook secret",
+    env: "RAZORPAY_WEBHOOK_SECRET", secret: true, normalize: secretText(10, 256),
+  },
+  {
+    key: "razorpay.currency", section: "payments", name: "Checkout currency (ISO 4217)",
+    env: "RAZORPAY_CURRENCY", secret: false, normalize: text(/^[A-Z]{3}$/, 3),
   },
 ] as const;
 

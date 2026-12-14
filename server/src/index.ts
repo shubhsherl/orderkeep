@@ -4,6 +4,7 @@ import { apiRouter } from "./modules/api/router";
 import { adminRouter } from "./modules/admin/router";
 import { createLocalAdminLoginRoutes } from "./modules/admin/access";
 import { createAuthRoutes } from "./modules/auth/routes";
+import { razorpayWebhookRouter } from "./modules/payments/webhook";
 import { onError } from "./http/errors";
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -20,6 +21,7 @@ app.get("/health", async (c) => {
 
 app.route("/api", apiRouter);
 app.route("/api/auth", createAuthRoutes());
+app.route("/api/payments/razorpay/webhook", razorpayWebhookRouter);
 app.route("/admin/api", adminRouter);
 app.route("/", createLocalAdminLoginRoutes());
 

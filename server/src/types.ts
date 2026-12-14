@@ -25,4 +25,10 @@ export interface Bindings {
   WHATSAPP_PHONE_NUMBER_ID?: string;
   WHATSAPP_WABA_ID?: string;
   WHATSAPP_GRAPH_VERSION?: string;
+
+  /** Razorpay credentials, used only until an administrator stores the same fields under Settings. */
+  RAZORPAY_KEY_ID?: string;
+  RAZORPAY_KEY_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
+  RAZORPAY_CURRENCY?: string;
 }

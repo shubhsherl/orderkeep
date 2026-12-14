@@ -148,6 +148,7 @@ export async function insertPayment(
   overrides: Partial<{
     id: string;
     provider: string;
+    providerRef: string | null;
     status: string;
     amountCents: number;
   }> & { orderId: string },
@@ -155,12 +156,13 @@ export async function insertPayment(
   const id = overrides.id ?? uniqueId("payment");
   await db
     .prepare(
-      "INSERT INTO payments (id, order_id, provider, status, amount_cents) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO payments (id, order_id, provider, provider_ref, status, amount_cents) VALUES (?, ?, ?, ?, ?, ?)",
     )
     .bind(
       id,
       overrides.orderId,
       overrides.provider ?? "razorpay",
+      overrides.providerRef ?? null,
       overrides.status ?? "created",
       overrides.amountCents ?? 1000,
     )
