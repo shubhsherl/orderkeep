@@ -108,6 +108,31 @@ export async function insertOrder(
   return id;
 }
 
+export async function insertNegotiation(
+  db: D1Database,
+  overrides: Partial<{
+    id: string;
+    items: Array<{ productId: string; quantity: number; note?: string | null }>;
+    status: string;
+    resultingOrderId: string | null;
+  }> & { customerId: string },
+): Promise<string> {
+  const id = overrides.id ?? uniqueId("negotiation");
+  await db
+    .prepare(
+      "INSERT INTO price_negotiation_requests (id, customer_id, items_json, status, resulting_order_id) VALUES (?, ?, ?, ?, ?)",
+    )
+    .bind(
+      id,
+      overrides.customerId,
+      JSON.stringify(overrides.items ?? [{ productId: "product-1", quantity: 1, note: null }]),
+      overrides.status ?? "pending",
+      overrides.resultingOrderId ?? null,
+    )
+    .run();
+  return id;
+}
+
 /** Inserts an invite code row whose `code_hash` matches `code` under `tokenHashSecret` — the plaintext code
  *  is only ever held by the test and the (fictional) delivered message, never stored. */
 export async function insertInviteCode(

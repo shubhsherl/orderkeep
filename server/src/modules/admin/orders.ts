@@ -47,6 +47,62 @@ const documentTypeInput = z.string().trim().min(1).max(50);
 
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 
+// Shared by the standalone "create an order for a customer" endpoint below and by negotiation
+// approval (`modules/admin/negotiations.ts`) — both end up calling `createAdminOrder` with a
+// customer id and admin-decided line prices.
+const adminOrderItemInput = z.strictObject({
+  productId: z.string().trim().min(1).max(64),
+  quantity: z.int().positive().max(10_000),
+  rateCents: z.int().nonnegative(),
+});
+
+const adminOrderInput = z.strictObject({
+  customerId: z.string().trim().min(1).max(64),
+  items: z.array(adminOrderItemInput).min(1).max(200),
+  notes: z.string().trim().max(2000).nullable().optional(),
+});
+
+export interface AdminOrderItemInput { productId: string; quantity: number; rateCents: number }
+
+/**
+ * Admin-side order creation — always `payment_mode = 'credit'`, never online. Online payment only
+ * ever starts from the customer's own checkout (`modules/orders/routes.ts`); this is the one place
+ * an admin-entered, negotiated, or phone-order price reaches a real order, with full control over
+ * each line's rate (no tier/base-rate lookup here, unlike checkout).
+ */
+export async function createAdminOrder(
+  db: D1Database,
+  input: { customerId: string; items: AdminOrderItemInput[]; notes?: string | null },
+  adminId: string,
+): Promise<string> {
+  const customer = await db.prepare("SELECT id FROM customers WHERE id = ?").bind(input.customerId).first();
+  if (!customer) throw new HTTPException(404, { message: "Customer not found" });
+
+  const productIds = [...new Set(input.items.map((item) => item.productId))];
+  const { results: products } = await db.prepare(
+    `SELECT id FROM products WHERE id IN (${productIds.map(() => "?").join(",")})`,
+  ).bind(...productIds).all<{ id: string }>();
+  const validIds = new Set(products.map((row) => row.id));
+  const missing = productIds.find((id) => !validIds.has(id));
+  if (missing) throw new HTTPException(400, { message: `Product ${missing} does not exist` });
+
+  const totalCents = input.items.reduce((sum, item) => sum + item.rateCents * item.quantity, 0);
+  const orderId = `order_${crypto.randomUUID()}`;
+  await db.batch([
+    db.prepare(
+      "INSERT INTO orders (id, customer_id, payment_mode, payment_status, total_cents, created_by, notes) VALUES (?, ?, 'credit', 'credit', ?, 'admin', ?)",
+    ).bind(orderId, input.customerId, totalCents, input.notes ?? null),
+    ...input.items.map((item) => db.prepare(
+      "INSERT INTO order_items (id, order_id, product_id, quantity, rate_cents) VALUES (?, ?, ?, ?, ?)",
+    ).bind(`item_${crypto.randomUUID()}`, orderId, item.productId, item.quantity, item.rateCents)),
+  ]);
+  await recordActivity(db, {
+    actor: { type: "admin", id: adminId }, channel: "admin", category: "order", action: "order_created_admin",
+    target: { type: "order", id: orderId, label: `${input.items.length} item(s)` },
+  });
+  return orderId;
+}
+
 interface OrderRow {
   id: string;
   customer_id: string;
@@ -72,6 +128,15 @@ async function requireOrder(db: D1Database, id: string): Promise<OrderRow> {
 }
 
 export const ordersRouter = new Hono<AdminEnv>();
+
+// A phone order, a counter sale, or an approved price negotiation (see modules/admin/negotiations.ts,
+// which calls createAdminOrder directly instead of this route) — any order the admin places on a
+// customer's behalf, always on credit.
+ordersRouter.post("/", async (c) => {
+  const input = adminOrderInput.parse(await c.req.json());
+  const orderId = await createAdminOrder(c.env.DB, input, c.get("adminId"));
+  return c.json({ order: await requireOrder(c.env.DB, orderId) }, 201);
+});
 
 ordersRouter.get("/", async (c) => {
   const status = c.req.query("status");
