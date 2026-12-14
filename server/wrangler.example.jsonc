@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "orderkeep-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-09-23",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Local emulation only (wrangler dev / db:migrate:local). Do not deploy this
+  // unqualified config as a third Worker — always pass --env dev|production.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "orderkeep-local", "database_id": "local" }
+  ],
+  "r2_buckets": [
+    { "binding": "DOCS", "bucket_name": "orderkeep-docs-local" }
+  ],
+  "vars": {
+    "ENVIRONMENT": "development"
+  },
+
+  "env": {
+    "dev": {
+      "name": "orderkeep-api-dev",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "orderkeep-dev", "database_id": "REPLACE_WITH_YOUR_D1_ID" }
+      ],
+      "r2_buckets": [
+        { "binding": "DOCS", "bucket_name": "orderkeep-docs-dev" }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development"
+      }
+    },
+    "production": {
+      "name": "orderkeep-api-production",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "orderkeep-production", "database_id": "REPLACE_WITH_YOUR_D1_ID" }
+      ],
+      "r2_buckets": [
+        { "binding": "DOCS", "bucket_name": "orderkeep-docs-production" }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production"
+      }
+    }
+  }
+}

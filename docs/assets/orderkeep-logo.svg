@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Orderkeep ledger and package</title>
+  <rect width="64" height="64" rx="18" fill="#0B2E4F"/>
+  <g transform="translate(8 8)">
+    <path d="M32 7H12A4 4 0 0 0 8 11V37A4 4 0 0 0 12 41H36A4 4 0 0 0 40 37V30M15 25H26M15 33H22" stroke="#9FD3FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35 12L43 16.5V25.5L35 30L27 25.5V16.5Z" fill="#9FD3FF"/>
+    <path d="M35 21L43 16.5M35 21V30M35 21L27 16.5" stroke="#0B2E4F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
