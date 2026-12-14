@@ -31,7 +31,7 @@ function capturedEvent(razorpayOrderId: string, paymentId = "pay_abc") {
   return { event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: razorpayOrderId } } } };
 }
 
-async function post(body: unknown, signature: string, bindingsOverride: Partial<Bindings> = {}) {
+async function post(body: BodyInit, signature: string, bindingsOverride: Partial<Bindings> = {}) {
   return razorpayWebhookRouter.fetch(
     new Request("https://localhost/", {
       method: "POST",
