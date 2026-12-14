@@ -1,6 +1,7 @@
 // Minimal row-builders for integration tests. Each accepts overrides and
 // fills in a unique id/name so unrelated tests never collide, per the
 // Workers Vitest integration's "unique IDs per test" isolation guidance.
+import { authCrypto } from "../src/security/crypto";
 
 let counter = 0;
 function uniqueId(prefix: string): string {
@@ -105,6 +106,41 @@ export async function insertOrder(
     )
     .run();
   return id;
+}
+
+/** Inserts an invite code row whose `code_hash` matches `code` under `tokenHashSecret` — the plaintext code
+ *  is only ever held by the test and the (fictional) delivered message, never stored. */
+export async function insertInviteCode(
+  db: D1Database,
+  tokenHashSecret: string,
+  overrides: Partial<{
+    id: string;
+    code: string;
+    purpose: string;
+    expiresAt: number;
+    redeemedAt: number | null;
+    revokedAt: number | null;
+  }> & { customerId: string },
+): Promise<{ id: string; code: string }> {
+  const id = overrides.id ?? uniqueId("invite");
+  const code = overrides.code ?? crypto.randomUUID();
+  const codeHash = await authCrypto(tokenHashSecret).mac("invite", code);
+  await db
+    .prepare(
+      `INSERT INTO invite_codes (id, customer_id, code_hash, purpose, expires_at, redeemed_at, revoked_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      id,
+      overrides.customerId,
+      codeHash,
+      overrides.purpose ?? "enroll",
+      overrides.expiresAt ?? Math.floor(Date.now() / 1000) + 3600,
+      overrides.redeemedAt ?? null,
+      overrides.revokedAt ?? null,
+    )
+    .run();
+  return { id, code };
 }
 
 export async function insertPayment(

@@ -12,6 +12,13 @@ declare namespace Cloudflare {
     ACCESS_TEAM_DOMAIN?: string;
     ACCESS_AUDIENCE?: string;
     LOCAL_ADMIN_SECRET?: string;
+    TOKEN_HASH_SECRET?: string;
+    CUSTOMER_OTP_DEV_LOG?: string;
+    DEFAULT_INVITE_ONLY?: string;
+    WHATSAPP_TOKEN?: string;
+    WHATSAPP_PHONE_NUMBER_ID?: string;
+    WHATSAPP_WABA_ID?: string;
+    WHATSAPP_GRAPH_VERSION?: string;
     // Defined in `vitest.config.ts`, consumed by `apply-migrations.ts`.
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }

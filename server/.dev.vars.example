@@ -5,3 +5,18 @@ ENVIRONMENT=development
 # Stands in for Cloudflare Access on localhost only (see server/src/modules/admin/access.ts);
 # sign in at /admin/login, or send it as `Authorization: Bearer <value>`.
 LOCAL_ADMIN_SECRET=
+
+# Fill with an independent random secret of at least 32 bytes. Keys every customer
+# sign-in HMAC/session token and the settings encryption cipher.
+TOKEN_HASH_SECRET=
+
+# Local development only: logs a requested sign-in code to the console (see
+# server/src/modules/auth/routes.ts) so you can sign in without WhatsApp configured.
+CUSTOMER_OTP_DEV_LOG=true
+
+# Optional: WhatsApp Cloud API credentials (https://developers.facebook.com/docs/whatsapp/cloud-api).
+# Can also be set later from the admin Settings page.
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_WABA_ID=
+WHATSAPP_GRAPH_VERSION=

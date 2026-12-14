@@ -17,7 +17,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "hono": "^4.6.0"
+    "hono": "^4.6.0",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.11.3",
