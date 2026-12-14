@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 
+import { onError } from "../../http/errors";
 import { requireCustomer, type AuthEnv } from "../auth/session";
 
 export const apiRouter = new Hono<AuthEnv>();
+apiRouter.onError(onError);
 
 // Invite-only: there is no public catalog. `rate_cents` is the signed-in customer's own price — their
 // price tier's override where one exists, the product's base rate otherwise — never the raw base rate

@@ -4,8 +4,10 @@ import { apiRouter } from "./modules/api/router";
 import { adminRouter } from "./modules/admin/router";
 import { createLocalAdminLoginRoutes } from "./modules/admin/access";
 import { createAuthRoutes } from "./modules/auth/routes";
+import { onError } from "./http/errors";
 
 const app = new Hono<{ Bindings: Bindings }>();
+app.onError(onError);
 
 app.get("/health", async (c) => {
   const db = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();

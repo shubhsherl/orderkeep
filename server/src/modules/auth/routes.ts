@@ -10,6 +10,8 @@ import { isLocalDevelopment } from "../admin/access";
 import { recordActivity } from "../../activity/record";
 import { normalizeEmail, phoneKey } from "../../data/normalize";
 import { defer } from "../../http/defer";
+import { onError } from "../../http/errors";
+
 import { constantTimeEqual, type AuthCrypto } from "../../security/crypto";
 import { loadSettings, whatsappConfig, type SettingsSnapshot } from "../../settings/service";
 import type { Bindings } from "../../types";
@@ -64,6 +66,7 @@ function usableAuthMethods(env: Bindings, settings: SettingsSnapshot): ("email" 
 
 export function createAuthRoutes() {
   const auth = new Hono<AuthEnv>();
+  auth.onError(onError);
   auth.use("*", async (context, next) => {
     context.header("Cache-Control", "no-store");
     await next();
